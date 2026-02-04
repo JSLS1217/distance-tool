@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>三维坐标距离计算</title>
+<style>
+    body { font-family: Arial; }
+    input { width: 60px; margin: 3px; }
+    button { margin: 4px; }
+    .tag {
+        display: inline-block;
+        padding: 6px 10px;
+        margin: 4px;
+        border: 1px solid #444;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #f2f2f2;
+    }
+</style>
+</head>
+<body>
+
+<h3>三维坐标点距离计算</h3>
+
+<p><b>A 点</b></p>
+<input id="ax" placeholder="X">
+<input id="ay" placeholder="Y">
+<input id="az" placeholder="Z">
+<button onclick="confirmPoint('A')">确认 A</button>
+
+<p><b>B 点</b></p>
+<input id="bx" placeholder="X">
+<input id="by" placeholder="Y">
+<input id="bz" placeholder="Z">
+<button onclick="confirmPoint('B')">确认 B</button>
+
+<br>
+<button onclick="calc()">计算距离</button>
+<p id="result"></p>
+
+<hr>
+<p><b>本次使用点池（点击依次填入 A / B）</b></p>
+<div id="pool"></div>
+
+<script>
+let nextTarget = "A";
+
+// 确认点（唯一入口）
+function confirmPoint(type) {
+    let p;
+    if (type === "A") {
+        p = { x: ax.value, y: ay.value, z: az.value };
+    } else {
+        p = { x: bx.value, y: by.value, z: bz.value };
+    }
+
+    // 简单合法性检查
+    if (p.x === "" || p.y === "" || p.z === "") {
+        alert("请完整输入 X / Y / Z");
+        return;
+    }
+
+    let pool = JSON.parse(sessionStorage.getItem("pool")) || [];
+
+    let exists = pool.some(q => q.x===p.x && q.y===p.y && q.z===p.z);
+    if (!exists) {
+        pool.push(p);
+        sessionStorage.setItem("pool", JSON.stringify(pool));
+        renderPool();
+    }
+}
+
+// 渲染点池
+function renderPool() {
+    let pool = JSON.parse(sessionStorage.getItem("pool")) || [];
+    let div = document.getElementById("pool");
+    div.innerHTML = "";
+
+    pool.forEach(p => {
+        let tag = document.createElement("span");
+        tag.className = "tag";
+        tag.innerText = `(${p.x}, ${p.y}, ${p.z})`;
+        tag.onclick = () => usePoint(p);
+        div.appendChild(tag);
+    });
+}
+
+// 点击点池 → 交替填入 A / B
+function usePoint(p) {
+    if (nextTarget === "A") {
+        ax.value = p.x; ay.value = p.y; az.value = p.z;
+        nextTarget = "B";
+    } else {
+        bx.value = p.x; by.value = p.y; bz.value = p.z;
+        nextTarget = "A";
+    }
+}
+
+// 计算距离
+function calc() {
+    let dx = bx.value - ax.value;
+    let dy = by.value - ay.value;
+    let dz = bz.value - az.value;
+    let d = Math.sqrt(dx*dx + dy*dy + dz*dz);
+    result.innerText = "AB 线段长度 = " + d.toFixed(4);
+}
+
+window.onload = renderPool;
+</script>
+
+</body>
+</html>
